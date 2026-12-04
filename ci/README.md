@@ -9,7 +9,7 @@ all of them pass.
 | Check | Action | What it does | Fails when |
 |---|---|---|---|
 | **Check Syntax** | `check-syntax` | golangci-lint v2.15.0 | an issue outside the exclusions in `.golangci.yml` |
-| **Application Tests** | `application-tests` | `go build` and the whole `go test`, with Redis | the build or a test fails, or a test is skipped |
+| **Application Tests** | `application-tests` | `go build` and the whole `go test -p 1` (packages share Redis DB 15), with Redis | the build or a test fails, or a test is skipped |
 | **Build Application** | `build-application` | builds this commit's image (same Dockerfile as the publish jobs) and boots it with its own CMD against Redis | the container exits, or `/health` does not answer `ok` |
 | **Publish Image** | `publish-image` | pull requests: `pr-<n>`, `sha-<short>` (amd64); pushes: one image per architecture | the build or the push fails |
 | **Resolve Version** | `resolve-version` | pushes: the version of this run and what to publish (see Releases) | a release branch is not named `release/X.Y`, or a new candidate is asked for a commit that is not the branch tip; on main, main is not identical to any tested RC, or the final tag exists on another commit |
@@ -88,7 +88,7 @@ approval, and only admins can merge. `v*` tags cannot be moved or deleted.
 
 ```
 golangci-lint run ./...
-REDIS_TEST_URL=redis://localhost:6379 go test -count=1 -v ./...   # needs Redis
+REDIS_TEST_URL=redis://localhost:6379 go test -count=1 -p 1 -v ./...   # needs Redis
 docker build -t evo-bot-runtime-smoke:ci . && \
   SMOKE_IMAGE=evo-bot-runtime-smoke:ci docker compose -f docker-compose.smoke.yml up
 ```

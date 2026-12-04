@@ -16,11 +16,14 @@ runs:
       run: go build ./...
 
     # -count=1: a cached result would pass without touching this run's Redis.
+    # -p 1: the debounce, repository and service packages share Redis DB 15 and
+    # flush it in TestMain, so packages running in parallel would wipe each
+    # other's keys.
     - name: Test
       shell: bash
       run: |
         set -o pipefail
-        go test -count=1 -v ./... 2>&1 | tee go-test.log
+        go test -count=1 -p 1 -v ./... 2>&1 | tee go-test.log
 
     # The repository and e2e tests skip themselves when Redis is missing; that is
     # a test that did not run.
