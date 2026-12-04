@@ -1,0 +1,28 @@
+# Smoke: the image under test (SMOKE_IMAGE) against Redis.
+#
+# CI sets SMOKE_IMAGE to the image built from the commit; the published :latest
+# is only the default for a manual run. Passes when /health reports ok.
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  evo-bot-runtime:
+    image: ${SMOKE_IMAGE:-evoapicloud/evo-bot-runtime:latest}
+    depends_on:
+      redis: { condition: service_healthy }
+    # .env.example has every variable the boot reads; Redis and the secret change.
+    env_file:
+      - .env.example
+    environment:
+      REDIS_URL: redis://redis:6379
+      BOT_RUNTIME_SECRET: smoke
+    ports:
+      # Loopback only.
+      - "127.0.0.1:18090:8090"
+    # No `command:`: the image starts as published, with its CMD.
